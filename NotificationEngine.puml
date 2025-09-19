@@ -1,0 +1,115 @@
+@startuml NotificationEngine
+
+!define ABSTRACT_CLASS abstract class
+!define INTERFACE interface
+
+' Interfaces
+interface INotification {
+  + {abstract} getContent() : string
+  + ~INotification()
+}
+
+interface IObserver {
+  + {abstract} update() : void
+  + ~IObserver()
+}
+
+interface IObservable {
+  + {abstract} addObserver(observer: IObserver*) : void
+  + {abstract} removeObserver(observer: IObserver*) : void
+  + {abstract} notify() : void
+  + ~IObservable()
+}
+
+' Concrete Notification
+class SimpleNotification {
+  - text : string
+  + SimpleNotification(text: const string&)
+  + getContent() : string
+}
+
+' Abstract Decorator
+ABSTRACT_CLASS INotificationDecorator {
+  # noti : INotification*
+  + INotificationDecorator(noti: INotification*)
+  + ~INotificationDecorator()
+}
+
+' Concrete Decorators
+class TimeStampDecorator {
+  + TimeStampDecorator(n: INotification*)
+  + getContent() : string
+}
+
+class SignatureDecorator {
+  + SignatureDecorator(n: INotification*)
+  + getContent() : string
+}
+
+' Concrete Observers
+class EmailNotifier {
+  + update() : void
+}
+
+class SMSNotifier {
+  + update() : void
+}
+
+class SlackNotifier {
+  + update() : void
+}
+
+' Observable Implementation
+class NotificationObservable {
+  - observers : vector<IObserver*>
+  - currentNotification : INotification*
+  + NotificationObservable()
+  + ~NotificationObservable()
+  + addObserver(observer: IObserver*) : void
+  + removeObserver(observer: IObserver*) : void
+  + notify() : void
+  + setNotification(notification: INotification*) : void
+  + getCurrentNotification() : INotification*
+}
+
+' Inheritance relationships
+INotification <|-- SimpleNotification
+INotification <|-- INotificationDecorator
+INotificationDecorator <|-- TimeStampDecorator
+INotificationDecorator <|-- SignatureDecorator
+
+IObserver <|-- EmailNotifier
+IObserver <|-- SMSNotifier
+IObserver <|-- SlackNotifier
+
+IObservable <|-- NotificationObservable
+
+' Composition relationships
+INotificationDecorator o-- INotification : wraps
+NotificationObservable o-- IObserver : observes
+NotificationObservable o-- INotification : notifies about
+
+' Notes
+note right of INotificationDecorator : Decorator Pattern\nBase class for all decorators
+note right of NotificationObservable : Observer Pattern\nManages list of observers\nand notifies them
+
+note top of TimeStampDecorator : Adds timestamp:\n"[2025-09-13]"
+note top of SignatureDecorator : Adds signature:\n"Manish Paneru"
+
+' Design Pattern boxes
+package "Decorator Pattern" {
+  INotificationDecorator
+  TimeStampDecorator
+  SignatureDecorator
+}
+
+package "Observer Pattern" {
+  IObserver
+  IObservable
+  EmailNotifier
+  SMSNotifier
+  SlackNotifier
+  NotificationObservable
+}
+
+@enduml
